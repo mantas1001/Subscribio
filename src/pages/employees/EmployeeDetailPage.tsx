@@ -16,7 +16,7 @@ import { activeTools, compactMoney, displayDate, initials, money, monthlyTotal,
 export type EmployeeDetailPageProps = RoleBData & LoadState & {
   employeeId: string;
   openRequests?: number;
-  removeEmployee?: (id: string) => void | Promise<void>;
+  removeEmployee?: (id: string, options?: { cancelSubscriptions?: boolean }) => void | Promise<void>;
 };
 
 export default function EmployeeDetailPage({ employeeId, employees, subscriptions,
@@ -94,9 +94,10 @@ export default function EmployeeDetailPage({ employeeId, employees, subscription
         )}
       </div>
       {removing && removeEmployee && <RemoveEmployeeDialog name={employee.name} activeSubscriptions={tools.length}
+        monthlyCost={money(monthlyTotal(tools))}
         onDismiss={() => setRemoving(false)}
-        onConfirm={async () => {
-          await removeEmployee(employee.id);
+        onConfirm={async ({ cancelSubscriptions }) => {
+          await removeEmployee(employee.id, { cancelSubscriptions });
           navigate('/employees', { replace: true });
         }} />}
     </RoleBLayout>
