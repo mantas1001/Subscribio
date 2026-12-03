@@ -100,8 +100,11 @@ export type Store = AppState & {
   recordPurchase: (id: string, details?: { amountEur?: number; purchaseDate?: string }) => void;
   cancelSubscription: (id: string) => void;
   addEmployee: (input: AddEmployeeInput) => AddEmployeeResult;
-  /** Removes a team member. Their subscriptions stay, without an owner. */
-  removeEmployee: (id: string) => void;
+  /**
+   * Removes a team member. With cancelSubscriptions their active subscriptions are cancelled
+   * first; otherwise they stay, without an owner.
+   */
+  removeEmployee: (id: string, options?: { cancelSubscriptions?: boolean }) => void;
   addSubscription: (input: AddSubscriptionInput) => AddSubscriptionResult;
   /** Brings back the Figma example (Drew Cooper, Ahrefs, the ChatGPT request). Same as loadExampleData. */
   resetExampleData: () => void;
@@ -331,7 +334,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         sync('cancel_subscription', { p_id: id });
       },
       addEmployee,
-      removeEmployee: (id: string) => {
+      removeEmployee: (id, options) => {
+        if (options?.cancelSubscriptions) {
+          const employee = state.employees.find((e) => e.id === id);
+          const owned = new Set(employee?.subscriptionIds ?? []);
+          for (const s of state.subscriptions) {
+            if (owned.has(s.id) && s.status === 'active') {
+              dispatch({ type: 'cancelSubscription', id: s.id });
+              sync('cancel_subscription', { p_id: s.id });
+            }
+          }
+        }
         dispatch({ type: 'removeEmployee', id });
         sync('remove_employee', { p_id: id });
       },
