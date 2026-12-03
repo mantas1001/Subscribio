@@ -23,6 +23,7 @@ const FRIENDLY: Record<string, string> = {
   no_access: 'Your access to this workspace has been removed.',
   admin_only: 'Only an admin can do that.',
   duplicate_email: 'Someone on your team already uses this email.',
+  employee_has_open_requests: 'Handle this person\'s open requests first.',
   request_not_pending: 'Someone else already handled this request.',
   request_not_approved: 'This request is no longer waiting for a purchase.',
   subscription_not_active: 'This subscription was already cancelled.',

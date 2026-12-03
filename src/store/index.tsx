@@ -100,6 +100,8 @@ export type Store = AppState & {
   recordPurchase: (id: string, details?: { amountEur?: number; purchaseDate?: string }) => void;
   cancelSubscription: (id: string) => void;
   addEmployee: (input: AddEmployeeInput) => AddEmployeeResult;
+  /** Removes a team member. Their subscriptions stay, without an owner. */
+  removeEmployee: (id: string) => void;
   addSubscription: (input: AddSubscriptionInput) => AddSubscriptionResult;
   /** Brings back the Figma example (Drew Cooper, Ahrefs, the ChatGPT request). Same as loadExampleData. */
   resetExampleData: () => void;
@@ -329,6 +331,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         sync('cancel_subscription', { p_id: id });
       },
       addEmployee,
+      removeEmployee: (id: string) => {
+        dispatch({ type: 'removeEmployee', id });
+        sync('remove_employee', { p_id: id });
+      },
       addSubscription,
       resetExampleData: loadExample,
       loadExampleData: loadExample,

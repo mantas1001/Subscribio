@@ -8,6 +8,7 @@ export type Action =
   | { type: 'recordPurchase'; id: string; amountEur?: number; purchaseDate?: string }
   | { type: 'cancelSubscription'; id: string }
   | { type: 'addEmployee'; name: string; email: string; role?: string; id: string }
+  | { type: 'removeEmployee'; id: string }
   | { type: 'addSubscription'; subscription: Subscription; employeeId: string }
   | { type: 'reset' }
   | { type: 'clear' }
@@ -77,6 +78,14 @@ export function reducer(state: AppState, action: Action): AppState {
             subscriptionIds: [],
           },
         ],
+      };
+
+    // Their subscriptions stay (without an owner); their requests go with them.
+    case 'removeEmployee':
+      return {
+        ...state,
+        employees: state.employees.filter((e) => e.id !== action.id),
+        requests: state.requests.filter((r) => r.employeeId !== action.id),
       };
 
     case 'addSubscription': {

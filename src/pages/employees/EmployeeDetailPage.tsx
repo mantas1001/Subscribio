@@ -1,3 +1,7 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Button from '../../components/ui/Button';
+import RemoveEmployeeDialog from './RemoveEmployeeDialog';
 import Card from '../../components/ui/Card';
 import EmployeeListLink from './EmployeeListLink';
 import Badge from '../../components/ui/Badge';
@@ -9,10 +13,16 @@ import RoleBLayout, { ToolLogo } from './RoleBLayout';
 import { activeTools, compactMoney, displayDate, initials, money, monthlyTotal,
   subscriptionPath, toolName, type LoadState, type RoleBData } from './roleBModels';
 
-export type EmployeeDetailPageProps = RoleBData & LoadState & { employeeId: string };
+export type EmployeeDetailPageProps = RoleBData & LoadState & {
+  employeeId: string;
+  openRequests?: number;
+  removeEmployee?: (id: string) => void | Promise<void>;
+};
 
 export default function EmployeeDetailPage({ employeeId, employees, subscriptions,
-  loading, error }: EmployeeDetailPageProps) {
+  openRequests = 0, removeEmployee, loading, error }: EmployeeDetailPageProps) {
+  const navigate = useNavigate();
+  const [removing, setRemoving] = useState(false);
   const employee = employees.find(item => item.id === employeeId);
   if (loading || error || !employee) return (
     <RoleBLayout title="Team member" backTo="/employees">
@@ -74,7 +84,21 @@ export default function EmployeeDetailPage({ employeeId, employees, subscription
             Add subscription
           </LinkButton>
         </section>
+        {removeEmployee && (
+          <section aria-label="Remove employee">
+            <Button variant="danger-outline" className="w-full lg:w-auto" disabled={openRequests > 0}
+              onClick={() => setRemoving(true)}>Remove employee</Button>
+            {openRequests > 0 && <p className="rb-muted mt-2" role="note">
+              Handle {employee.name}'s open {openRequests === 1 ? 'request' : 'requests'} first.</p>}
+          </section>
+        )}
       </div>
+      {removing && removeEmployee && <RemoveEmployeeDialog name={employee.name} activeSubscriptions={tools.length}
+        onDismiss={() => setRemoving(false)}
+        onConfirm={async () => {
+          await removeEmployee(employee.id);
+          navigate('/employees', { replace: true });
+        }} />}
     </RoleBLayout>
   );
 }

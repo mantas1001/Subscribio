@@ -13,8 +13,11 @@ export function EmployeesRoute() {
 
 export function EmployeeDetailRoute() {
   const { employeeId = '' } = useParams();
-  const { employees, subscriptions } = useStore();
-  return <EmployeeDetailPage employeeId={employeeId} employees={employees} subscriptions={subscriptions} />;
+  const { employees, subscriptions, requests, removeEmployee } = useStore();
+  const openRequests = requests.filter(r => r.employeeId === employeeId
+    && (r.status === 'pending' || r.status === 'approved')).length;
+  return <EmployeeDetailPage employeeId={employeeId} employees={employees} subscriptions={subscriptions}
+    openRequests={openRequests} removeEmployee={removeEmployee} />;
 }
 
 export function SubscriptionRoute({ screen }: { screen?: 'confirm' | 'cancelled' | 'kept' }) {
